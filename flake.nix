@@ -15,6 +15,7 @@
         imports = [
           ./dev-shells/default.nix
           ./checks/default.nix
+          ./nixos
         ];
 
         perSystem =
@@ -32,12 +33,7 @@
             packages.default = config.packages.disko-zfs;
           };
 
-        flake.nixosModules.default = lib.modules.importApply ./nixos/modules/default.nix {
-          inherit inputs;
-        };
-        flake.overlays.default = final: _: {
-          disko-zfs = final.callPackage ./package.nix { };
-        };
+        flake.overlays.default = import ./overlay.nix;
 
         systems = [
           "x86_64-linux"

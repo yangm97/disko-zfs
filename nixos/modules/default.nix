@@ -1,4 +1,3 @@
-{ inputs }:
 {
   pkgs,
   lib,
@@ -91,10 +90,6 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
-        nixpkgs.overlays = [
-          inputs.self.overlays.default
-        ];
-
         systemd.services."disko-zfs" = {
           unitConfig.DefaultDependencies = false;
           requiredBy = [
@@ -161,8 +156,7 @@ in
           (lib.concatMap (pool: lib.attrValues pool.datasets))
           (lib.filter (dataset: dataset.mountpoint or null != null))
           (lib.map (
-            dataset:
-            lib.nameValuePair dataset.mountpoint { options = [ "x-systemd.after=disko-zfs.service" ]; }
+            dataset: lib.nameValuePair dataset.mountpoint { options = [ "x-systemd.after=disko-zfs.service" ]; }
           ))
           lib.listToAttrs
         ];
